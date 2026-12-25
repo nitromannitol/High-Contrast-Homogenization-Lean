@@ -1,0 +1,8 @@
+{
+  "challenge_module": "HDHCAudit.Challenge.UpperBoundThree",
+  "solution_module": "HDHCAudit.Solution.UpperBoundThree",
+  "theorem_names": ["HDHCAudit.upperBoundThree"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

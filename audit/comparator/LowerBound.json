@@ -1,0 +1,8 @@
+{
+  "challenge_module": "HDHCAudit.Challenge.LowerBound",
+  "solution_module": "HDHCAudit.Solution.LowerBound",
+  "theorem_names": ["HDHCAudit.lowerBound"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

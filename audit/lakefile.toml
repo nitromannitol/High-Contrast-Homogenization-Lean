@@ -1,0 +1,22 @@
+name = "HDHCAudit"
+version = "0.1.0"
+defaultTargets = ["HDHCAudit"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[require]]
+name = "HDHC"
+path = "../lean"
+
+# `HDHCAudit.Vocabulary` imports Mathlib only.
+[[lean_lib]]
+name = "HDHCAudit"
+globs = ["HDHCAudit.Vocabulary", "HDHCAudit.RandomScale", "HDHCAudit.Dictionary.*", "HDHCAudit.Solution.+"]
+
+# Not a default target: each challenge ends in an intentional `sorry`.
+[[lean_lib]]
+name = "HDHCAuditChallenge"
+roots = ["HDHCAudit.Challenge"]
+globs = ["HDHCAudit.Challenge.+"]

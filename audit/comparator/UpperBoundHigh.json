@@ -1,0 +1,8 @@
+{
+  "challenge_module": "HDHCAudit.Challenge.UpperBoundHigh",
+  "solution_module": "HDHCAudit.Solution.UpperBoundHigh",
+  "theorem_names": ["HDHCAudit.upperBoundHigh"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}

@@ -1,0 +1,276 @@
+name: build
+
+# Started by hand, on `main`. A push starts no run.
+#
+# Three jobs in turn: the two libraries (CoarseGraining, HighContrastHomogenization), which have no public olean cache;
+# then lean and plane; then audit, with the axioms of the four theorems. Each job saves what it
+# built. How long a job takes on a hosted runner, and how much memory it needs, is not measured.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: audit/plane
+
+jobs:
+  libraries:
+    name: Libraries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Reclaim runner disk space
+        working-directory: .
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/.ghcup /usr/local/share/powershell \
+                      /usr/share/swift /usr/local/share/boost || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
+
+      - name: Set up Lean
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          lake-package-directory: audit/plane
+          use-mathlib-cache: false
+          use-github-cache: false
+
+      - name: Fetch the Mathlib cache, up to three tries
+        run: |
+          for i in 1 2 3; do
+            if lake exe cache get; then exit 0; fi
+            echo "The download of the Mathlib cache failed (try $i of 3)."
+            sleep 60
+          done
+          exit 1
+
+      - name: Restore the libraries
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            audit/plane/.lake/packages/CoarseGraining/.lake/build
+            audit/plane/.lake/packages/HighContrastHomogenization/.lake/build
+          key: libs-${{ hashFiles('audit/plane/lean-toolchain', 'audit/plane/lake-manifest.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            libs-${{ hashFiles('audit/plane/lean-toolchain', 'audit/plane/lake-manifest.json') }}-
+
+      # Only the library modules that this repository imports. The time limit is below that of the job, so that an unfinished
+      # build is saved and the next start goes on from it.
+      - name: Build the library modules that are imported
+        run: |
+          set -euo pipefail
+          mods=$(grep -rhoE '^(public )?(meta )?import (all )?(Homogenization|HCPoly)[A-Za-z0-9_.]*' ../../lean ../../plane \
+                   --include='*.lean' --exclude-dir=.lake | awk '{print "+" $NF}' | sort -u)
+          timeout 300m lake build $mods
+
+      - name: Save the libraries
+        if: always()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            audit/plane/.lake/packages/CoarseGraining/.lake/build
+            audit/plane/.lake/packages/HighContrastHomogenization/.lake/build
+          key: libs-${{ hashFiles('audit/plane/lean-toolchain', 'audit/plane/lake-manifest.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  proofs:
+    name: lean and plane
+    needs: libraries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Reclaim runner disk space
+        working-directory: .
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/.ghcup /usr/local/share/powershell \
+                      /usr/share/swift /usr/local/share/boost || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
+
+      - name: Set up Lean
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          lake-package-directory: audit/plane
+          use-mathlib-cache: false
+          use-github-cache: false
+
+      - name: Fetch the Mathlib cache, up to three tries
+        run: |
+          for i in 1 2 3; do
+            if lake exe cache get; then exit 0; fi
+            echo "The download of the Mathlib cache failed (try $i of 3)."
+            sleep 60
+          done
+          exit 1
+
+      - name: Restore the libraries
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            audit/plane/.lake/packages/CoarseGraining/.lake/build
+            audit/plane/.lake/packages/HighContrastHomogenization/.lake/build
+          key: libs-${{ hashFiles('audit/plane/lean-toolchain', 'audit/plane/lake-manifest.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            libs-${{ hashFiles('audit/plane/lean-toolchain', 'audit/plane/lake-manifest.json') }}-
+
+      - name: Restore an earlier build of the proofs
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            lean/.lake/build
+            plane/.lake/build
+            audit/plane/.lake/home
+          key: proofs-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            proofs-${{ github.sha }}-
+            proofs-
+
+      # `../../lean` turns on Lake's artifact cache. As in run_comparators.sh, the build runs with HOME inside `.lake`,
+      # so that the comparator, whose sandbox writes only there, finds the same cache.
+      - name: Build lean and plane
+        run: |
+          set -euo pipefail
+          tc=$(lean --print-prefix)
+          unset ELAN_HOME ELAN_TOOLCHAIN XDG_CACHE_HOME LAKE_CACHE_DIR
+          export HOME="$PWD/.lake/home" PATH="$tc/bin:$PATH"
+          mkdir -p "$HOME"
+          timeout 300m lake build HDHC HDHCPlane
+
+      - name: Save the build of the proofs
+        if: always()
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            lean/.lake/build
+            plane/.lake/build
+            audit/plane/.lake/home
+          key: proofs-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+  audit:
+    name: audit and the axioms
+    needs: proofs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Reclaim runner disk space
+        working-directory: .
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc \
+                      /usr/local/.ghcup /usr/local/share/powershell \
+                      /usr/share/swift /usr/local/share/boost || true
+          sudo docker image prune --all --force >/dev/null 2>&1 || true
+          df -h /
+
+      - name: Set up Lean
+        uses: leanprover/lean-action@v1
+        with:
+          build: false
+          lake-package-directory: audit/plane
+          use-mathlib-cache: false
+          use-github-cache: false
+
+      - name: Fetch the Mathlib cache of both audit packages, up to three tries
+        run: |
+          for d in . ..; do
+            ok=
+            for i in 1 2 3; do
+              if (cd "$d" && lake exe cache get); then ok=1; break; fi
+              echo "The download of the Mathlib cache failed (try $i of 3)."
+              sleep 60
+            done
+            [ -n "$ok" ] || exit 1
+          done
+
+      - name: Restore the libraries
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            audit/plane/.lake/packages/CoarseGraining/.lake/build
+            audit/plane/.lake/packages/HighContrastHomogenization/.lake/build
+          key: libs-${{ hashFiles('audit/plane/lean-toolchain', 'audit/plane/lake-manifest.json') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            libs-${{ hashFiles('audit/plane/lean-toolchain', 'audit/plane/lake-manifest.json') }}-
+
+      - name: Restore the build of the proofs
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: |
+            lean/.lake/build
+            plane/.lake/build
+            audit/plane/.lake/home
+          key: proofs-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            proofs-${{ github.sha }}-
+
+      - name: Give the first audit package the compiled CoarseGraining
+        run: |
+          mkdir -p ../.lake/packages/CoarseGraining/.lake
+          cp -a .lake/packages/CoarseGraining/.lake/build ../.lake/packages/CoarseGraining/.lake/
+
+      - name: Build both audit packages
+        run: |
+          set -euo pipefail
+          tc=$(lean --print-prefix)
+          unset ELAN_HOME ELAN_TOOLCHAIN XDG_CACHE_HOME LAKE_CACHE_DIR
+          export PATH="$tc/bin:$PATH"
+          (cd .. && export HOME="$PWD/.lake/home" && mkdir -p "$HOME" && lake build HDHCAudit HDHCAuditChallenge)
+          mods=$(python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); print("+"+c["challenge_module"], "+"+c["solution_module"])' comparator/UpperBoundPlane.json)
+          export HOME="$PWD/.lake/home" && mkdir -p "$HOME" && lake build $mods
+
+      - name: Axioms of the four theorems
+        run: |
+          set -euo pipefail
+          tc=$(lean --print-prefix)
+          unset ELAN_HOME ELAN_TOOLCHAIN XDG_CACHE_HOME LAKE_CACHE_DIR
+          export PATH="$tc/bin:$PATH"
+          n=0
+          for c in ../comparator/*.json comparator/*.json; do
+            d=$(dirname "$(dirname "$c")")
+            read -r mod thm < <(python3 -I -c 'import json,sys; c=json.load(open(sys.argv[1])); print(c["solution_module"], c["theorem_names"][0])' "$c")
+            printf 'import %s\n#print axioms %s\n' "$mod" "$thm" > "$RUNNER_TEMP/axioms.lean"
+            out=$(cd "$d" && HOME="$PWD/.lake/home" lake env lean "$RUNNER_TEMP/axioms.lean")
+            echo "$out"
+            [ "$out" = "'$thm' depends on axioms: [propext, Classical.choice, Quot.sound]" ]
+            n=$((n + 1))
+          done
+          [ "$n" = 4 ]
+
+      - name: Save everything for the comparator
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: |
+            audit/plane/.lake/packages/CoarseGraining/.lake/build
+            audit/plane/.lake/packages/HighContrastHomogenization/.lake/build
+            audit/.lake/packages/CoarseGraining/.lake/build
+            lean/.lake/build
+            plane/.lake/build
+            audit/.lake/build
+            audit/plane/.lake/build
+            audit/.lake/home
+            audit/plane/.lake/home
+          key: built-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}

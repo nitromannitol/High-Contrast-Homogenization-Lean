@@ -1,0 +1,19 @@
+The sample size of a random conductor at high contrast, in Lean 4
+Copyright 2026 Scott Armstrong, Ahmed Bou-Rabee
+
+Licensed under the Apache License, Version 2.0; see LICENSE.
+
+The mathematics is by Scott Armstrong, Ahmed Bou-Rabee, Tuomo Kuusi and Amélie Loher. AI agents, some working for Scott
+Armstrong and some for Ahmed Bou-Rabee, wrote the Lean files.
+
+Lake fetches and builds these libraries, all under the Apache License, Version 2.0.
+
+1. Mathlib, https://github.com/leanprover-community/mathlib4, commit 065356127b1d
+2. CoarseGraining, https://github.com/scottnarmstrong/CoarseGraining, commit 310d1a6bab3b
+3. HighContrastHomogenization, https://github.com/scottnarmstrong/HighContrastHomogenization, commit 7a13dbcd8d66,
+   Copyright (c) 2026 Scott Armstrong, Tuomo Kuusi, Amélie Loher;
+   for the folder plane and its part of audit only
+
+Some proofs in lean/HDHC/Proofs/Foundation follow proofs of HighContrastHomogenization: ContrastMinimizers.lean,
+ContrastOrder.lean, ReferenceContrastGeOne.lean, ResponseRescaling.lean and ResponseRescaling/Skew.lean. The comment at
+the top of each file names the place.

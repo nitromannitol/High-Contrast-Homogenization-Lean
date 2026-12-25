@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "If you use this Lean code, please cite it as below. The people listed are the authors of the mathematics; AI agents wrote the Lean files."
+title: "The sample size of a random conductor at high contrast, in Lean 4"
+type: software
+authors:
+  - family-names: Armstrong
+    given-names: Scott
+  - family-names: Bou-Rabee
+    given-names: Ahmed
+  - family-names: Kuusi
+    given-names: Tuomo
+  - family-names: Loher
+    given-names: Amélie
+license: Apache-2.0
+repository-code: "https://github.com/nitromannitol/High-Contrast-Homogenization-Lean"
