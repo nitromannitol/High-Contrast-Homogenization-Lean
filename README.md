@@ -49,9 +49,9 @@ The reference contrast $\Pi$ measures the disparity allowed by $E_0$.
 <details>
 <summary>The variational matrix and the two definitions of contrast</summary>
 
-For vectors $g,j$ write $W(g,j)=g^Tsg+(j-kg)^Ts^{-1}(j-kg)$.
+For vectors $g,j$ put $z=j-kg$ and $W(g,j)=g^Tsg+z^Ts^{-1}z$.
 For a load $b=(p,q)$ consisting of a voltage slope $p$ and a current $q$, the value $b^TA(Q)b$ is the infimum of the spatial average of $W(p+\nabla u,q+F)$ over $Q$.
-Here the scalar function $u$ and the vector field $F$ are smooth and compactly supported in $Q$, with $\operatorname{div} F=0$.
+Here the scalar function $u$ and the vector field $F$ are smooth and compactly supported in $Q$, and $F$ has zero divergence.
 
 Write a positive definite block form as $p^TBp+(q-Mp)^TN^{-1}(q-Mp)$, with $B,N$ symmetric positive definite.
 For a skew matrix $H$ set $D_H=B+(M-H)^TN^{-1}(M-H)$.
@@ -120,12 +120,12 @@ An iteration improves the decay of spatial averages of the correctors until the 
 The links in the theorem statements above give the statements in Lean using Mathlib alone.
 The following files prove them.
 
-| Paper | Lean theorem | Estimate |
-| --- | --- | --- |
-| 1.1 | [upperBoundHigh](audit/HDHCAudit/Solution/UpperBoundHigh.lean) | Linear in contrast |
-| 1.2 | [upperBoundPlane](audit/plane/HDHCAuditPlane/Solution/UpperBoundPlane.lean) | A power depending only on $\gamma$ |
-| 1.3 | [upperBoundThree](audit/HDHCAudit/Solution/UpperBoundThree.lean) | Every power above one |
-| 1.4 | [lowerBound](audit/HDHCAudit/Solution/LowerBound.lean) | One example for all odd sides |
+| Theorem | Lean proof |
+| --- | --- |
+| 1.1 | [upperBoundHigh](audit/HDHCAudit/Solution/UpperBoundHigh.lean) |
+| 1.2 | [upperBoundPlane](audit/plane/HDHCAuditPlane/Solution/UpperBoundPlane.lean) |
+| 1.3 | [upperBoundThree](audit/HDHCAudit/Solution/UpperBoundThree.lean) |
+| 1.4 | [lowerBound](audit/HDHCAudit/Solution/LowerBound.lean) |
 
 ## Checking the proofs
 
