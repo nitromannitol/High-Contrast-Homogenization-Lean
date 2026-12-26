@@ -3,11 +3,15 @@
 [![Build](https://github.com/nitromannitol/High-Contrast-Homogenization-Lean/actions/workflows/build.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/nitromannitol/High-Contrast-Homogenization-Lean/actions/workflows/build.yml)
 [![Comparator](https://github.com/nitromannitol/High-Contrast-Homogenization-Lean/actions/workflows/comparator.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/nitromannitol/High-Contrast-Homogenization-Lean/actions/workflows/comparator.yml)
 
+A Lean 4 formalization of the four main theorems in
+
+> Scott Armstrong, Ahmed Bou-Rabee, Tuomo Kuusi and Amélie Loher,
+> [*The sample size of a random conductor at high contrast*](papers/HighContrast.pdf),
+> draft of December 26, 2026 (160 pages).
+
 Contrast measures how much more easily a material conducts electricity in some regions or directions than in others.
 How large a sample gives nearly the same conductivity when we prescribe the voltage as when we prescribe the current?
 In four or more dimensions the required side length grows linearly with contrast, and even a periodic stack of layers can require a sample that large.
-
-The mathematics is by Scott Armstrong, Ahmed Bou-Rabee, Tuomo Kuusi and Amélie Loher.
 
 ## Four theorems
 
@@ -49,7 +53,7 @@ See the [energy and block formulas](audit/HDHCAudit/Vocabulary.lean).
 
 AI agents wrote the Lean statements and proofs. No person has checked the statements yet.
 Lean verifies that the proofs establish the formal statements. The comparator matches these to the four linked statements and checks the proofs with two kernels using only Lean’s three standard axioms.
-Whether the definitions capture the intended mathematics remains a question for readers. See the [choices in the formalization](docs/CHOICES.md).
+Some intermediate arguments differ from those in the paper. Whether the definitions capture the intended mathematics remains a question for readers. See the [choices in the formalization](docs/CHOICES.md).
 
 ## Build
 
