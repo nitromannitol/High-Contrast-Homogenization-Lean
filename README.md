@@ -3,87 +3,67 @@
 [![Build](https://github.com/nitromannitol/High-Contrast-Homogenization-Lean/actions/workflows/build.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/nitromannitol/High-Contrast-Homogenization-Lean/actions/workflows/build.yml)
 [![Comparator](https://github.com/nitromannitol/High-Contrast-Homogenization-Lean/actions/workflows/comparator.yml/badge.svg?branch=main&event=workflow_dispatch)](https://github.com/nitromannitol/High-Contrast-Homogenization-Lean/actions/workflows/comparator.yml)
 
-A random conductor is a random field of matrices on `ℝ^d`. On a large cube it behaves almost like a constant matrix.
-How large must the cube be when the contrast `Π` of the conductor is high? This repository proves, in Lean 4 with
-Mathlib, that a side of order `Π` is enough in dimension four and higher, that almost the same holds in dimension
-three, and that a power of `Π` is enough in the plane. It also proves that a side smaller than order `Π` is not
-enough in general.
+Contrast measures how much more easily a material conducts electricity in some regions or directions than in others.
+How large a sample gives nearly the same conductivity when we prescribe the voltage as when we prescribe the current?
+In four or more dimensions the required side length grows linearly with contrast, and even a periodic stack of layers can require a sample that large.
 
 The mathematics is by Scott Armstrong, Ahmed Bou-Rabee, Tuomo Kuusi and Amélie Loher.
 
-## Where it stands
+## Four theorems
 
-- **Proved:** all four main theorems, with no assumption beyond those in their statements. The only axioms are Lean's
-  three standard ones, `propext`, `Classical.choice` and `Quot.sound`.
-- **Not refereed:** AI agents, some working for Scott Armstrong and some for Ahmed Bou-Rabee, wrote the Lean statements
-  and the proofs. No person has checked them yet. Lean checks the proofs. Whether the statements say what they should is
-  for the reader to judge.
-- **Start reading at** [`audit/HDHCAudit/Challenge/`](audit/HDHCAudit/Challenge). There each theorem is stated with
-  Mathlib alone, one short file each. The definitions are in
-  [`Vocabulary.lean`](audit/HDHCAudit/Vocabulary.lean) and [`RandomScale.lean`](audit/HDHCAudit/RandomScale.lean).
+Write $d$ for the dimension and $Q_L$ for the open cube of side $L$ centred at the origin, with faces parallel to the coordinate planes.
+The variational matrix $A(Q)$ records the least energy per unit volume for prescribed voltage and current data on a cube $Q$.
+Write $\Theta_L$ for the contrast of the **expected** matrix $\mathbb E A(Q_L)$. A value of one means the two measurements agree.
+For a tolerance $0<\sigma\le1$, let $L_\sigma$ be the first side in $1,3,9,\ldots$ from which on $\Theta_L\le1+\sigma$ at every side in this sequence. Set $L_\sigma=\infty$ if none exists.
 
-## The theorems
+The three upper bounds have the following [common hypotheses](audit/HDHCAudit/RandomScale.lean).
 
-`Q_L` is the cube of side `L` centred at the origin, and `Θ_L` is the contrast of its expected coarse-grained
-matrix. `Θ_L = 1` means that no contrast is left.
+* On any probability space take a measurable random conductivity field $a$ on $\mathbb R^d$. Each sample is a measurable real matrix field. Its symmetric part $s$ is positive definite almost everywhere, and $a$ and $s^{-1}$ are locally essentially bounded.
+* The law is invariant under integer translations. Restrictions to Borel sets at distance at least one in the maximum norm are independent. Restrictions are observed by integrating the entries against smooth functions compactly supported in the set.
+* Fix a symmetric positive definite reference matrix $E_0$ of size $2d\times2d$. Write $\Pi$ for its reference contrast. Fix $0\le\gamma<1$, $K>1$ and a nondecreasing function $\Psi$ on $[0,\infty)$ with $\Psi\ge1$ and $\Psi(Kt)\ge t\Psi(t)$ for $t\ge1$.
+* There is a measurable random scale $S\ge0$ on the same space with $\mathbb P(S>t)\le1/\Psi(t)$ for every $t>0$. Almost surely, for every integer $m$ with $t=3^m\ge S$, every cube $Q$ of side $r$ obtained by repeatedly trisecting all sides of $Q_t$ (including $Q_t$ itself) satisfies $A(Q)\le(t/r)^\gamma E_0$ as quadratic forms.
 
-| Dimension | Bound for every odd `L ≥ 1` | Statement |
-|---|---|---|
-| `d ≥ 4` | `Θ_L − 1 ≤ C Π / L` | [`upperBoundHigh`](audit/HDHCAudit/Challenge/UpperBoundHigh.lean) |
-| `d = 3` | `Θ_L − 1 ≤ C Π^(1+ε) / L`, for every `ε > 0` | [`upperBoundThree`](audit/HDHCAudit/Challenge/UpperBoundThree.lean) |
-| `d = 2` | `Θ_L − 1 ≤ C Π^p / L`, for some `p ≥ 1` | [`upperBoundPlane`](audit/HDHCAudit/Challenge/UpperBoundPlane.lean) |
-| `d ≥ 2` | for every `Π ≥ 3` some field has `Θ_L − 1 ≥ Π / (128 L)` | [`lowerBound`](audit/HDHCAudit/Challenge/LowerBound.lean) |
+For every odd integer $L\ge1$ the expected matrix is finite and positive definite. Each upper bound gives a numerator $X$ such that
+$\Theta_L-1\le X/L$ and $L_\sigma\le X/\sigma$ for every such $L$ and every tolerance above. The constants are uniform over the fields and reference matrices.
 
-**What is assumed of the field.** Its law is invariant under integer translations. Its restrictions to sets at distance
-at least one, in the maximum norm, are independent. On large scales it satisfies a coarse ellipticity bound with exponent `γ` in `[0, 1)`,
-from a random scale on, whose tail is controlled by a constant `K > 1`. The field need not be symmetric or uniformly
-elliptic.
+1. [Four dimensions and higher](audit/HDHCAudit/Challenge/UpperBoundHigh.lean). For $d\ge4$, take $X=C\Pi$ with $C=C(d,\gamma,K)\le(2K)^{C_0(d,\gamma)}$.
+2. [Three dimensions](audit/HDHCAudit/Challenge/UpperBoundThree.lean). For $d=3$ and every $\varepsilon>0$, take $X=C\Pi^{1+\varepsilon}$ with $C=C(\varepsilon,\gamma,K)\le(2K)^{C_0(\varepsilon,\gamma)}$.
+3. [The plane](audit/HDHCAudit/Challenge/UpperBoundPlane.lean). For $d=2$ there is an exponent $p=p(\gamma)\ge1$ such that $X=C(\gamma,K)\Pi^p$ works.
+4. [Lower bound](audit/HDHCAudit/Challenge/LowerBound.lean). For every $d\ge2$, $0\le\gamma<1$, $K>1$ and prescribed $\Pi\ge3$, there is a deterministic period-one field satisfying all the hypotheses above for some $E_0,\Psi,S$ with that reference contrast. For this one field the mean matrix is finite and positive definite and $\Theta_L-1\ge\Pi/(128L)$ for **every** odd integer $L\ge1$.
 
-**What the constants depend on.** For `d ≥ 4`: `C ≤ (2K)^C₀`, where `C₀` depends on `d` and `γ` only. For
-`d = 3`: the same, where `C₀` depends on `ε` and `γ` only. For `d = 2`: `p` depends on `γ` only, and `C`
-on `γ` and `K`. Each upper bound also says from which side on the cubes of side `3^j` have `Θ ≤ 1 + σ`, for
-`0 < σ ≤ 1`: at most `C Π / σ`, with the power of `Π` from the table.
+[Armstrong, Kuusi and Loher, Theorem A](https://arxiv.org/abs/2609.27647v1) gave a polynomial bound on the length for each fixed tolerance. Here the error decays inversely with side length. The upper and lower bounds match in dimensions four and higher, and in dimension three the gap in the exponent can be arbitrarily small.
 
-The exact assumptions are in [`audit/README.md`](audit/README.md). The choices made in the Lean statements are listed in
-[`docs/CHOICES.md`](docs/CHOICES.md).
+<details>
+<summary>How the two contrasts are computed</summary>
 
-## What has been checked
+For voltage slope $v$ and current $j$ write the quadratic form of a positive definite matrix in blocks as
+$v^TBv+(j-Mv)^TN^{-1}(j-Mv)$.
+For a skew matrix $H$ put $D_H=B+(M-H)^TN^{-1}(M-H)$. Use Euclidean operator norms and take both infima over all such $H$.
+With the blocks of $E_0$ the reference contrast is $\Pi=\|N^{-1}\|\inf_H\|D_H\|$.
+With the blocks of $\mathbb E A(Q_L)$ the sample contrast is $\Theta_L=\inf_H\|N^{-1/2}D_HN^{-1/2}\|$.
+See the [energy and block formulas](audit/HDHCAudit/Vocabulary.lean).
 
-| Check | What it does | State |
-|---|---|---|
-| Full build, on our own machine | compiles every file here, and what they use of the two libraries below, from source, and checks the axioms of the four theorems | passed on this version before it was published |
-| Comparator, on our own machine | checks with two kernels that each statement over Mathlib alone is the one which is proved | all four theorems accepted, on the same version |
-| Build on GitHub's machines | the same as the first row | see the first badge |
-| Comparator on GitHub's machines | the same as the second row, one job for each theorem | see the second badge |
-| Statements | compared with the mathematics by reading | by AI agents only |
+</details>
 
-Mathlib is taken as built and not checked again as a whole. Both runs on GitHub are started by hand. A badge shows the
-last run that has ended, and "no status" means that none has ended yet.
+## What Lean checks
 
-## What is in the folders
+AI agents wrote the Lean statements and proofs. No person has checked the statements yet.
+Lean verifies that the proofs establish the formal statements. The comparator matches these to the four linked statements and checks the proofs with two kernels using only Lean’s three standard axioms.
+Whether the definitions capture the intended mathematics remains a question for readers. See the [choices in the formalization](docs/CHOICES.md).
 
-| Folder | Content |
-|---|---|
-| [`audit/`](audit) | the four theorems stated with Mathlib alone, and their proofs from the two folders below |
-| [`lean/`](lean) | the lower bound and the upper bounds for `d ≥ 4` and `d = 3` |
-| [`plane/`](plane) | the upper bound for `d = 2` |
+## Build
 
-It builds on [Mathlib](https://github.com/leanprover-community/mathlib4) and on two libraries,
-[CoarseGraining](https://github.com/scottnarmstrong/CoarseGraining) and, for the plane only,
-[HighContrastHomogenization](https://github.com/scottnarmstrong/HighContrastHomogenization). In comments of the
-Lean files, "the paper" and "the text" mean the written proof by the four authors named above, which is not in this
-repository. Labels such as `C14`, `(6.13)` or `l:pair` are names of its steps.
+With Elan and a recent Git installed, run these commands from the repository root.
 
-## How to check it yourself
-
-```sh
+~~~sh
 cd audit && lake exe cache get && lake build
-cd plane && lake exe cache get && lake build     # the plane, from the folder audit
-```
+cd plane && lake exe cache get && lake build
+~~~
 
-The first build also compiles the libraries. On one machine everything together took about an hour and a half and 24 GB
-of disk. How to run the comparator is in [`audit/README.md`](audit/README.md).
+The second command starts inside the audit folder. The repository pins Lean and its dependencies.
 
-## License
+[lean/](lean) contains the lower bound and the upper bounds from dimension three up.
+[plane/](plane) contains the planar proof.
+[audit/](audit/README.md) gives the statements, their connection to the proofs and instructions for the comparator.
 
-Apache 2.0, see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). To cite the code, see [`CITATION.cff`](CITATION.cff).
+The code is under [Apache 2.0](LICENSE). See [NOTICE](NOTICE) for credits and [CITATION.cff](CITATION.cff) to cite the code.
