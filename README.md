@@ -120,7 +120,7 @@ An iteration improves the decay of spatial averages of the correctors until the 
 The links in the theorem statements above give the statements in Lean using Mathlib alone.
 The following files prove them.
 
-| Theorem | Lean proof |
+| Paper | Lean proof |
 | --- | --- |
 | 1.1 | [upperBoundHigh](audit/HDHCAudit/Solution/UpperBoundHigh.lean) |
 | 1.2 | [upperBoundPlane](audit/plane/HDHCAuditPlane/Solution/UpperBoundPlane.lean) |
@@ -145,11 +145,16 @@ Install [elan](https://github.com/leanprover/elan) and a recent Git.
 From the repository root, run the following commands in one shell.
 
 ~~~sh
-cd audit && lake exe cache get && lake build
-cd plane && lake exe cache get && lake build
+cd audit
+lake exe cache get
+lake build
+
+cd plane
+lake exe cache get
+lake build
 ~~~
 
-The second command builds the planar theorem from inside the audit folder.
+The second build runs inside the planar audit folder.
 The [toolchain](audit/lean-toolchain) pins Lean to v4.35.0-rc2.
 Both GitHub workflows are started manually. The comparator uses the build of the same commit.
 
