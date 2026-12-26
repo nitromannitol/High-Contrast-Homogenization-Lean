@@ -5,13 +5,14 @@
 
 A Lean 4 formalization of the four main theorems in
 
-> Scott Armstrong, Ahmed Bou-Rabee, Tuomo Kuusi and Amélie Loher,
 > [*The sample size of a random conductor at high contrast*](papers/HighContrast.pdf),
 > draft of December 26, 2026 (160 pages).
 
 Contrast measures how much more easily a material conducts electricity in some regions or directions than in others.
 How large a sample gives nearly the same conductivity when we prescribe the voltage as when we prescribe the current?
 In four or more dimensions the required side length grows linearly with contrast, and even a periodic stack of layers can require a sample that large.
+
+Development is by Scott Armstrong, Ahmed Bou-Rabee, Tuomo Kuusi and Amélie Loher.
 
 ## Four theorems
 
