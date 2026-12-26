@@ -43,8 +43,8 @@ $\Theta_L-1\le X/L$ and $L_\sigma\le X/\sigma$ for every such $L$ and every tole
 For voltage slope $v$ and current $j$ write the quadratic form of a positive definite matrix in blocks as
 $v^TBv+(j-Mv)^TN^{-1}(j-Mv)$.
 For a skew matrix $H$ put $D_H=B+(M-H)^TN^{-1}(M-H)$. Use Euclidean operator norms and take both infima over all such $H$.
-With the blocks of $E_0$ the reference contrast is $\Pi=\|N^{-1}\|\inf_H\|D_H\|$.
-With the blocks of $\mathbb E A(Q_L)$ the sample contrast is $\Theta_L=\inf_H\|N^{-1/2}D_HN^{-1/2}\|$.
+With the blocks of $E_0$ the reference contrast is $\Pi=\lVert N^{-1}\rVert\inf_H\lVert D_H\rVert$.
+With the blocks of $\mathbb E A(Q_L)$ the sample contrast is $\Theta_L=\inf_H\lVert N^{-1/2}D_HN^{-1/2}\rVert$.
 See the [energy and block formulas](audit/HDHCAudit/Vocabulary.lean).
 
 </details>
